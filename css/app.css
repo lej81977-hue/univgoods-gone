@@ -491,8 +491,10 @@ body{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 }
 .roster-wrap{max-height:330px;overflow:auto}
 .roster-table{table-layout:fixed;width:100%}
-.roster-table th:nth-child(1),.roster-table td:nth-child(1){width:48%;white-space:normal;line-height:1.35}
-.roster-table th:nth-child(2),.roster-table td:nth-child(2){width:27%;font-variant-numeric:tabular-nums}
-.roster-table th:nth-child(3),.roster-table td:nth-child(3){width:17%;white-space:normal}
+.roster-table th:nth-child(1),.roster-table td:nth-child(1){width:45%;white-space:normal;line-height:1.35}
+.roster-table th:nth-child(2),.roster-table td:nth-child(2){width:28%;font-variant-numeric:tabular-nums}
+.roster-table th:nth-child(3),.roster-table td:nth-child(3){width:19%;white-space:normal}
 .roster-table th:nth-child(4),.roster-table td:nth-child(4){width:8%;text-align:right;padding-right:2px}
 .roster-table td.t-roster-name{font-weight:700;color:var(--navy)}
+.roster-table .del-btn{border:0;background:transparent;color:#c07070;font-size:15px;cursor:pointer;padding:2px 5px;border-radius:6px}
+.roster-table .del-btn:hover{background:var(--red-bg)}
