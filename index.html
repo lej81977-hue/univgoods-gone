@@ -14,20 +14,26 @@
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">PNU</div>
     <div class="brand-text">
-      <h1>부산대학교 학위복 대여</h1>
-      <p>유니브굿즈 · 박사가운사 공식대리점</p>
+      <h1 data-i18n="header.title">부산대학교 학위복 대여</h1>
+      <p data-i18n="header.sub">유니브굿즈 · 박사가운사 공식대리점</p>
     </div>
   </div>
   <div class="header-right">
-    <span class="pill" id="termPill">2027년 2월 학위수여식</span>
-    <span class="pill pill-ghost">데모</span>
+    <div class="lang-switch" role="group" aria-label="언어 선택 / Language">
+      <button type="button" class="lang-btn is-active" data-lang="ko" aria-pressed="true">한국어</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+    </div>
+    <div class="header-pills">
+      <span class="pill" id="termPill">2027년 2월 학위수여식</span>
+      <span class="pill pill-ghost" data-i18n="header.demo">데모</span>
+    </div>
   </div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="화면 선택">
-  <button class="tab is-active" role="tab" aria-selected="true" data-view="student">🎓 학생 신청</button>
-  <button class="tab" role="tab" aria-selected="false" data-view="staff">📱 현장 스태프</button>
-  <button class="tab" role="tab" aria-selected="false" data-view="admin">⚙️ 관리자</button>
+  <button class="tab is-active" role="tab" aria-selected="true" data-view="student">🎓 <span data-i18n="tab.student">학생 신청</span></button>
+  <button class="tab" role="tab" aria-selected="false" data-view="staff">📱 <span data-i18n="tab.staff">현장 스태프</span></button>
+  <button class="tab" role="tab" aria-selected="false" data-view="admin">⚙️ <span data-i18n="tab.admin">관리자</span></button>
 </nav>
 
 <main id="main">
@@ -35,17 +41,17 @@
   <!-- ============================ 1. 학생 신청 ============================ -->
   <section id="view-student" class="view is-active" role="tabpanel">
     <div class="intro">
-      <h2>학위복 대여 신청</h2>
-      <p>학과와 사이즈를 선택하고 신청하면 <b>개인 QR코드</b>가 발급됩니다.<br>
+      <h2 data-i18n="student.title">학위복 대여 신청</h2>
+      <p data-i18n-html="student.intro">학과와 사이즈를 선택하고 신청하면 <b>개인 QR코드</b>가 발급됩니다.<br>
          학위수여식 당일 부스에서 QR을 보여 주세요.</p>
     </div>
 
     <div class="card">
-      <div class="step-head"><span class="step-no">1</span><h3>학과 선택</h3></div>
+      <div class="step-head"><span class="step-no">1</span><h3 data-i18n="student.step1">학과 선택</h3></div>
       <label class="field">
-        <span class="label">학부 · 학과</span>
+        <span class="label" data-i18n="student.deptLabel">학부 · 학과</span>
         <select id="stuDept" autocomplete="off">
-          <option value="">학과를 선택해 주세요</option>
+          <option value="" data-i18n="student.deptPlaceholder">학과를 선택해 주세요</option>
         </select>
       </label>
       <p class="hint" id="stuPoolNote" hidden></p>
@@ -53,46 +59,50 @@
     </div>
 
     <div class="card">
-      <div class="step-head"><span class="step-no">2</span><h3>사이즈 선택</h3></div>
+      <div class="step-head"><span class="step-no">2</span><h3 data-i18n="student.step2">사이즈 선택</h3></div>
       <div class="size-grid" id="stuSizes">
-        <p class="hint">학과를 먼저 선택하면 남은 수량이 표시됩니다.</p>
+        <p class="hint" data-i18n="student.sizeHint">학과를 먼저 선택하면 남은 수량이 표시됩니다.</p>
       </div>
       <p class="alert alert-warn" id="stuSoldout" hidden></p>
-      <p class="hint">학사복이라 학위 색상 선택은 없습니다.</p>
+      <p class="hint" data-i18n="student.sizeNote">학사복이라 학위 색상 선택은 없습니다.</p>
     </div>
 
     <div class="card">
-      <div class="step-head"><span class="step-no">3</span><h3>신청자 정보</h3></div>
+      <div class="step-head"><span class="step-no">3</span><h3 data-i18n="student.step3">신청자 정보</h3></div>
+      <p class="hint roster-note"><span class="roster-check" aria-hidden="true">✓</span> <span data-i18n="student.rosterNote">졸업자 명단(학과·학번·이름)과 일치해야 신청됩니다.</span></p>
+      <p class="hint roster-eg" id="stuRosterSample" hidden></p>
       <div class="grid2">
         <label class="field">
-          <span class="label">학번</span>
-          <input id="stuNo" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 202012345" maxlength="12">
+          <span class="label" data-i18n="student.studentNo">학번</span>
+          <input id="stuNo" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 202012345" data-i18n-ph="student.studentNoPh" maxlength="12">
           <span class="field-error" data-for="stuNo"></span>
         </label>
         <label class="field">
-          <span class="label">이름</span>
-          <input id="stuName" type="text" autocomplete="name" placeholder="예: 홍길동" maxlength="20">
+          <span class="label" data-i18n="student.name">이름</span>
+          <input id="stuName" type="text" autocomplete="name" placeholder="예: 홍길동" data-i18n-ph="student.namePh" maxlength="20">
           <span class="field-error" data-for="stuName"></span>
         </label>
       </div>
       <label class="field">
-        <span class="label">연락처 (당일 안내용)</span>
-        <input id="stuPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="20">
+        <span class="label" data-i18n="student.phone">연락처 (당일 안내용)</span>
+        <input id="stuPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" data-i18n-ph="student.phonePh" maxlength="20">
         <span class="field-error" data-for="stuPhone"></span>
       </label>
       <label class="check-line">
         <input type="checkbox" id="stuAgree">
-        <span>학위수여식 당일 반납에 동의합니다. <em>(미반납 시 다음 학기 대여 제한)</em></span>
+        <span data-i18n-html="student.agree1">학위수여식 당일 반납에 동의합니다. <em>(미반납 시 다음 학기 대여 제한)</em></span>
       </label>
       <span class="field-error" data-for="stuAgree"></span>
       <label class="check-line">
         <input type="checkbox" id="stuAgree2">
-        <span><b>[필수]</b> 미반납 또는 파손 시 소속 학과 통보 및 실비 변상에 동의합니다.</span>
+        <span data-i18n-html="student.agree2"><b>[필수]</b> 미반납 또는 파손 시 소속 학과 통보 및 실비 변상에 동의합니다.</span>
       </label>
       <span class="field-error" data-for="stuAgree2"></span>
     </div>
 
-    <button class="btn btn-primary btn-lg btn-block" id="stuSubmit">신청하고 QR코드 받기</button>
+    <p class="alert alert-error" id="stuRoster" hidden></p>
+
+    <button class="btn btn-primary btn-lg btn-block" id="stuSubmit" data-i18n="student.submit">신청하고 QR코드 받기</button>
 
     <div class="card result-card" id="stuResult" hidden></div>
   </section>
@@ -100,45 +110,45 @@
   <!-- ============================ 2. 현장 스태프 ============================ -->
   <section id="view-staff" class="view" role="tabpanel">
     <div class="intro">
-      <h2>현장 스태프 · QR 대여/반납</h2>
-      <p>학생 QR을 <b>한 번 스캔하면 대여</b>, <b>같은 QR을 다시 스캔하면 반납</b>입니다.</p>
+      <h2 data-i18n="staff.title">현장 스태프 · QR 대여/반납</h2>
+      <p data-i18n-html="staff.intro">학생 QR을 <b>한 번 스캔하면 대여</b>, <b>같은 QR을 다시 스캔하면 반납</b>입니다.</p>
     </div>
 
     <div class="card">
-      <div class="step-head"><span class="step-no">1</span><h3>QR 스캔</h3></div>
+      <div class="step-head"><span class="step-no">1</span><h3 data-i18n="staff.step1">QR 스캔</h3></div>
       <div class="scan-actions">
-        <button class="btn btn-primary" id="scanStart">📷 카메라로 스캔</button>
-        <button class="btn btn-ghost" id="scanStop" hidden>카메라 끄기</button>
-        <label class="btn btn-ghost file-btn" for="scanFile">QR 이미지 선택</label>
+        <button class="btn btn-primary" id="scanStart" data-i18n="staff.scanStart">📷 카메라로 스캔</button>
+        <button class="btn btn-ghost" id="scanStop" hidden data-i18n="staff.scanStop">카메라 끄기</button>
+        <label class="btn btn-ghost file-btn" for="scanFile" data-i18n="staff.scanFile">QR 이미지 선택</label>
         <input id="scanFile" type="file" accept="image/*" hidden>
       </div>
       <div class="scan-video" id="scanVideoWrap" hidden>
         <video id="scanVideo" playsinline muted></video>
         <div class="scan-frame" aria-hidden="true"></div>
-        <p class="hint center" id="scanHint">QR코드를 사각형 안에 맞춰 주세요</p>
+        <p class="hint center" id="scanHint" data-i18n="staff.scanHint">QR코드를 사각형 안에 맞춰 주세요</p>
       </div>
       <form class="inline-form" id="scanManual">
-        <input id="scanInput" type="text" autocomplete="off" placeholder="신청번호(예: UG-0001) · 학번 · 이름 · 연락처">
-        <button class="btn btn-dark" type="submit">조회</button>
+        <input id="scanInput" type="text" autocomplete="off" placeholder="신청번호(예: UG-0001) · 학번 · 이름 · 연락처" data-i18n-ph="staff.manualPh">
+        <button class="btn btn-dark" type="submit" data-i18n="staff.search">조회</button>
       </form>
-      <p class="hint">학생 휴대폰 카메라로 QR을 찍어도 이 화면이 바로 열립니다. 별도 장비 없이 <b>스태프 휴대폰만으로 4명 운영</b>이 가능합니다.</p>
+      <p class="hint" data-i18n-html="staff.hint">학생 휴대폰 카메라로 QR을 찍어도 이 화면이 바로 열립니다. 별도 장비 없이 <b>스태프 휴대폰만으로 4명 운영</b>이 가능합니다.</p>
     </div>
 
     <div id="staffResult"></div>
 
     <div class="card">
       <div class="card-head">
-        <h3>신청 목록 <span class="count-chip" id="staffCount">0</span></h3>
-        <button class="btn btn-sm btn-ghost" id="staffRefresh">새로고침</button>
+        <h3><span data-i18n="staff.listTitle">신청 목록</span> <span class="count-chip" id="staffCount">0</span></h3>
+        <button class="btn btn-sm btn-ghost" id="staffRefresh" data-i18n="staff.refresh">새로고침</button>
       </div>
-      <p class="hint">데모에서는 아래 <b>“QR 스캔 테스트”</b>를 누르면 실제 카메라 없이 10초 만에 대여→반납을 확인할 수 있습니다.</p>
+      <p class="hint" data-i18n-html="staff.listHint">데모에서는 아래 <b>“QR 스캔 테스트”</b>를 누르면 실제 카메라 없이 10초 만에 대여→반납을 확인할 수 있습니다.</p>
       <div class="mini-list" id="staffList"></div>
     </div>
   </section>
 
   <!-- ============================ 3. 관리자 ============================ -->
   <section id="view-admin" class="view" role="tabpanel">
-    <div class="banner">
+    <div class="banner" data-i18n-html="admin.banner">
       <b>데모 버전 안내</b> — 지금은 모든 신청·대여·재고가 <b>이 브라우저(localStorage)에만</b> 저장되어
       다른 기기와 공유되지 않습니다. 900명 본행사에서는 <b>실시간 공유 DB</b>로 전환되어
       여러 부스의 스태프가 동시에 처리할 수 있습니다.
@@ -148,23 +158,23 @@
 
     <div class="card">
       <div class="card-head">
-        <h3>학과별 보유 수량 <span class="count-chip" id="stockCount">16</span></h3>
+        <h3><span data-i18n="admin.stockTitle">학과별 보유 수량</span> <span class="count-chip" id="stockCount">16</span></h3>
         <div class="btn-row">
-          <button class="btn btn-sm btn-ghost" id="stockCsvDown">CSV 내려받기</button>
-          <label class="btn btn-sm btn-ghost" for="stockCsvUp">CSV 반영</label>
+          <button class="btn btn-sm btn-ghost" id="stockCsvDown" data-i18n="admin.csvDown">CSV 내려받기</button>
+          <label class="btn btn-sm btn-ghost" for="stockCsvUp" data-i18n="admin.csvApply">CSV 반영</label>
           <input id="stockCsvUp" type="file" accept=".csv,text/csv" hidden>
-          <button class="btn btn-sm btn-danger-ghost" id="stockReset">초기화</button>
+          <button class="btn btn-sm btn-danger-ghost" id="stockReset" data-i18n="admin.reset">초기화</button>
         </div>
       </div>
-      <p class="hint">숫자를 바꾸면 <b>바로 저장</b>됩니다. 2027년 수량 변경·학과 추가에 그대로 사용하세요.</p>
+      <p class="hint" data-i18n-html="admin.stockHint">숫자를 바꾸면 <b>바로 저장</b>됩니다. 2027년 수량 변경·학과 추가에 그대로 사용하세요.</p>
       <div class="table-wrap">
         <table class="table stock-table">
           <thead>
             <tr>
-              <th class="col-college">학부</th>
-              <th class="col-name">학과 / 재고그룹</th>
+              <th class="col-college" data-i18n="admin.thCollege">학부</th>
+              <th class="col-name" data-i18n="admin.thDept">학과 / 재고그룹</th>
               <th>S</th><th>M</th><th>L</th><th>XL</th>
-              <th class="col-used col-used">사용중</th>
+              <th class="col-used col-used" data-i18n="admin.thInUse">사용중</th>
               <th class="col-del"></th>
             </tr>
           </thead>
@@ -172,49 +182,98 @@
           <tfoot id="stockFoot"></tfoot>
         </table>
       </div>
-      <span class="table-hint">표는 좌우로 넘겨서 볼 수 있습니다. →</span>
+      <span class="table-hint" data-i18n="admin.tableHint">표는 좌우로 넘겨서 볼 수 있습니다. →</span>
       <details class="add-pool">
-        <summary>＋ 학과(재고그룹) 추가</summary>
+        <summary data-i18n="admin.addSummary">＋ 학과(재고그룹) 추가</summary>
         <form id="addPoolForm" class="add-form">
           <div class="grid2">
-            <label class="field"><span class="label">학부</span><input name="college" placeholder="예: 공과대학"></label>
-            <label class="field"><span class="label">학과명</span><input name="name" placeholder="예: 기계공학부" required></label>
+            <label class="field"><span class="label" data-i18n="admin.lblCollege">학부</span><input name="college" placeholder="예: 공과대학" data-i18n-ph="admin.phCollege"></label>
+            <label class="field"><span class="label" data-i18n="admin.lblName">학과명</span><input name="name" placeholder="예: 기계공학부" data-i18n-ph="admin.phName" required></label>
           </div>
-          <label class="field"><span class="label">신청 화면에 노출할 학과명 (쉼표로 여러 개)</span><input name="major" placeholder="비우면 학과명과 동일"></label>
+          <label class="field"><span class="label" data-i18n="admin.lblMajor">신청 화면에 노출할 학과명 (쉼표로 여러 개)</span><input name="major" placeholder="비우면 학과명과 동일" data-i18n-ph="admin.phMajor"></label>
           <div class="grid4">
             <label class="field"><span class="label">S</span><input name="S" type="number" min="0" value="0"></label>
             <label class="field"><span class="label">M</span><input name="M" type="number" min="0" value="0"></label>
             <label class="field"><span class="label">L</span><input name="L" type="number" min="0" value="0"></label>
             <label class="field"><span class="label">XL</span><input name="XL" type="number" min="0" value="0"></label>
           </div>
-          <button class="btn btn-dark" type="submit">학과 추가</button>
+          <button class="btn btn-dark" type="submit" data-i18n="admin.addBtn">학과 추가</button>
         </form>
       </details>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <h3>신청 · 대여 · 반납 현황</h3>
-        <button class="btn btn-sm btn-primary" id="appsCsvDown">정산용 CSV</button>
+        <h3><span data-i18n="admin.rosterTitle">졸업자 명단 관리</span> <span class="count-chip" id="rosterCount">0</span></h3>
+        <div class="btn-row">
+          <button class="btn btn-sm btn-ghost" id="rosterCsvDown" data-i18n="admin.rosterCsvDown">명단 CSV 내려받기</button>
+          <label class="btn btn-sm btn-ghost" for="rosterCsvUp" data-i18n="admin.rosterCsvUp">명단 CSV 올리기</label>
+          <input id="rosterCsvUp" type="file" accept=".csv,text/csv" hidden>
+          <button class="btn btn-sm btn-danger-ghost" id="rosterClear" data-i18n="admin.rosterClear">명단 전체 삭제</button>
+        </div>
+      </div>
+      <label class="switch-line">
+        <input type="checkbox" id="setRoster" checked>
+        <span data-i18n="admin.rosterToggle">명단 검증 사용 — 학과·학번·이름이 일치할 때만 신청</span>
+      </label>
+      <p class="alert alert-warn" id="rosterOffWarn" hidden data-i18n="admin.rosterOffWarn">검증이 꺼져 있어 누구나 신청할 수 있습니다.</p>
+      <p class="hint" data-i18n="admin.rosterHint">엑셀의 실제 학생 명단은 코드에 넣지 않았습니다. 지금은 데모용 가상 인원만 들어 있으니, 행사 전에 학과에서 받은 명단 CSV를 올려 주세요. (열: 학과, 학번, 이름)</p>
+      <p class="hint roster-eg"><span class="sample-tag" data-i18n="admin.rosterSampleTag">테스트용 예시(샘플)</span> <span id="rosterSampleList"></span></p>
+      <div class="filter-row">
+        <input id="rosterSearch" type="search" placeholder="학과 · 학번 · 이름 검색" data-i18n-ph="admin.rosterSearchPh">
+      </div>
+      <div class="table-wrap roster-wrap">
+        <table class="table roster-table">
+          <thead>
+            <tr>
+              <th data-i18n="admin.rosterThDept">학과</th>
+              <th data-i18n="admin.rosterThNo">학번</th>
+              <th data-i18n="admin.rosterThName">이름</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="rosterCountLine"></p>
+      <details class="add-pool">
+        <summary data-i18n="admin.rosterAdd">명단에 추가</summary>
+        <form id="rosterAddForm" class="add-form">
+          <label class="field"><span class="label" data-i18n="admin.rosterLblDept">학과</span>
+            <select name="dept" id="rosterDept"></select>
+          </label>
+          <div class="grid2">
+            <label class="field"><span class="label" data-i18n="admin.rosterLblNo">학번</span><input name="studentNo" inputmode="numeric" placeholder="202012345" required></label>
+            <label class="field"><span class="label" data-i18n="admin.rosterLblName">이름</span><input name="name" placeholder="홍길동" required></label>
+          </div>
+          <button class="btn btn-dark" type="submit" data-i18n="admin.rosterAdd">명단에 추가</button>
+        </form>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 data-i18n="admin.appsTitle">신청 · 대여 · 반납 현황</h3>
+        <button class="btn btn-sm btn-primary" id="appsCsvDown" data-i18n="admin.appsCsv">정산용 CSV</button>
       </div>
       <div class="filter-row">
-        <select id="fDept"><option value="">전체 학과</option></select>
+        <select id="fDept"><option value="" data-i18n="admin.filterAllDepts">전체 학과</option></select>
         <select id="fStatus">
-          <option value="">전체 상태</option>
-          <option value="미수령">미수령</option>
-          <option value="대여중">대여중</option>
-          <option value="반납완료">반납완료</option>
-          <option value="취소">취소</option>
+          <option value="" data-i18n="admin.filterAllStatus">전체 상태</option>
+          <option value="미수령" data-i18n="status.ready">미수령</option>
+          <option value="대여중" data-i18n="status.rented">대여중</option>
+          <option value="반납완료" data-i18n="status.returned">반납완료</option>
+          <option value="취소" data-i18n="status.canceled">취소</option>
         </select>
-        <label class="check-line check-inline"><input type="checkbox" id="fUnreturned"><span>미반납(대여중)만</span></label>
-        <input id="fSearch" type="search" placeholder="이름 · 학번 · 신청번호">
+        <label class="check-line check-inline"><input type="checkbox" id="fUnreturned"><span data-i18n="admin.onlyUnreturned">미반납(대여중)만</span></label>
+        <input id="fSearch" type="search" placeholder="이름 · 학번 · 신청번호" data-i18n-ph="admin.searchPh">
       </div>
       <div class="table-wrap">
         <table class="table apps-table">
           <thead>
             <tr>
-              <th>신청번호</th><th>보관 순번</th><th>학과</th><th>학번</th><th>이름</th><th>사이즈</th>
-              <th>상태</th><th>신청</th><th>대여</th><th>반납</th><th></th>
+              <th data-i18n="admin.thCode">신청번호</th><th data-i18n="admin.thStorage">보관 순번</th><th data-i18n="admin.thDept">학과</th><th data-i18n="admin.thStudentNo">학번</th><th data-i18n="admin.thName">이름</th><th data-i18n="admin.thSize">사이즈</th>
+              <th data-i18n="admin.thStatus">상태</th><th data-i18n="admin.thApplied">신청</th><th data-i18n="admin.thRented">대여</th><th data-i18n="admin.thReturned">반납</th><th></th>
             </tr>
           </thead>
           <tbody id="appsBody"></tbody>
@@ -224,22 +283,22 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><h3>운영 설정</h3></div>
+      <div class="card-head"><h3 data-i18n="admin.settings">운영 설정</h3></div>
       <label class="switch-line">
         <input type="checkbox" id="setRestock" checked>
-        <span>반납 시 재고 자동 복구 <em>(끄면 반납한 벌은 케어 대기로 빠지고 잔여에 더해지지 않습니다)</em></span>
+        <span data-i18n-html="admin.restockLabel">반납 시 재고 자동 복구 <em>(끄면 반납한 벌은 케어 대기로 빠지고 잔여에 더해지지 않습니다)</em></span>
       </label>
       <label class="switch-line">
-        <span class="switch-static">데이터 초기화</span>
-        <button class="btn btn-sm btn-danger-ghost" id="resetAll">모든 신청·재고를 처음 상태로</button>
+        <span class="switch-static" data-i18n="admin.resetData">데이터 초기화</span>
+        <button class="btn btn-sm btn-danger-ghost" id="resetAll" data-i18n="admin.resetAllBtn">모든 신청·재고를 처음 상태로</button>
       </label>
     </div>
   </section>
 </main>
 
 <footer class="app-footer">
-  <p>유니브굿즈 · 박사가운사(부울경 공식대리점) · 문의 1688-0147</p>
-  <p class="tiny">데모 데이터 출처: 2026학위복_통합.xlsx 케어수량(16개 학과 · 455벌) · 학생 개인정보 미포함</p>
+  <p data-i18n="footer.line1">유니브굿즈 · 박사가운사(부울경 공식대리점) · 문의 1688-0147</p>
+  <p class="tiny" data-i18n="footer.line2">데모 데이터 출처: 2026학위복_통합.xlsx 케어수량(16개 학과 · 455벌) · 학생 개인정보 미포함</p>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -247,6 +306,7 @@
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/jsQR.js"></script>
 <script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/store.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/qr.js"></script>

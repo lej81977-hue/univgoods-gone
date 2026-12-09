@@ -79,7 +79,8 @@ window.UG_SEED = {
         '인지메카트로닉스공학과'
       ],
       stock: { S: 5, M: 29, L: 30, XL: 4 },
-      note: '나노과학기술대학 5개 전공이 한 벌의 재고를 함께 사용합니다. (엑셀 원본 표기: 나도과학기술대학)'
+      note: '나노과학기술대학 5개 전공이 한 벌의 재고를 함께 사용합니다. (엑셀 원본 표기: 나도과학기술대학)',
+      noteEn: 'The five majors of the College of Nanoscience and Nanotechnology share one stock of gowns.'
     },
     {
       id: 'I',
@@ -133,7 +134,8 @@ window.UG_SEED = {
       abbr: '원예',
       majors: ['원예생명과학과', '원예생명과학과(재직자)'],
       stock: { S: 1, M: 4, L: 4, XL: 1 },
-      note: '원예생명과학과와 원예생명과학과(재직자)가 한 벌의 재고를 함께 사용합니다.'
+      note: '원예생명과학과와 원예생명과학과(재직자)가 한 벌의 재고를 함께 사용합니다.',
+      noteEn: 'Horticultural Bioscience and Horticultural Bioscience (working students) share one stock of gowns.'
     },
     {
       id: 'O',

@@ -5,6 +5,14 @@
   'use strict';
 
   var U = global.UI;
+  var I = global.I18N;
+
+  function T(k, v) { return I ? I.t(k, v) : k; }
+
+  function setTermPill() {
+    var pill = document.getElementById('termPill');
+    if (pill) pill.textContent = I ? I.term(global.Store.getTerm()) : global.Store.getTerm();
+  }
 
   function showView(name) {
     var tabs = U.$$('.tab');
@@ -32,7 +40,7 @@
   }
 
   function init() {
-    document.getElementById('termPill').textContent = global.Store.getTerm();
+    setTermPill();
 
     global.StudentView.init();
     global.StaffView.init();
@@ -51,13 +59,21 @@
     // 어느 화면에서든 데이터가 바뀌면 다른 화면도 갱신
     document.addEventListener('ug:dataChanged', syncAll);
 
+    // 한국어 / English 전환 — 고정 문구는 i18n이 바꾸고, 화면별 내용은 여기서 다시 그린다
+    document.addEventListener('ug:langChanged', function () {
+      setTermPill();
+      global.StudentView.relabel();
+      global.StaffView.relabel();
+      global.AdminView.relabel();
+    });
+
     // 휴대폰 카메라로 QR을 찍고 들어온 경우: ?scan=UG-0001
     var params = new URLSearchParams(global.location.search);
     var scan = params.get('scan');
     if (scan) {
       showView('staff');
       var ok = global.StaffView.openCode(scan);
-      if (!ok) U.toast('QR을 읽었지만 신청 내역을 찾지 못했습니다.', 'error');
+      if (!ok) U.toast(T('app.scanNotFound'), 'error');
       try {
         global.history.replaceState(null, '', global.location.pathname + global.location.hash);
       } catch (e) { /* file:// 에서는 무시 */ }

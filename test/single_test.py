@@ -1,7 +1,18 @@
-import os
+import os, sys, threading, functools, http.server, socketserver
 os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH','/workspace/.pw/browsers')
 from playwright.sync_api import sync_playwright, expect
-BASE='http://127.0.0.1:8766/index.html'
+
+ROOT = '/workspace/work/univgoods-gown-app'
+PORT = 8782
+BASE = f'http://127.0.0.1:{PORT}/index.html'
+
+Handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+class Q(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+srv = Q(('127.0.0.1', PORT), Handler)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+
 ok=[]; bad=[]
 def c(cond,msg):
     (ok if cond else bad).append(msg); print(('PASS ' if cond else 'FAIL ')+msg)
@@ -10,9 +21,11 @@ with sync_playwright() as p:
     pg=ctx.new_page(); errs=[]
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(BASE, wait_until='load')
+    pg.evaluate("localStorage.clear()")
+    pg.reload(wait_until='load')
     c(pg.title().startswith('부산대학교'), '단일 파일 로드')
     c(pg.locator('#scanStart').is_hidden(), '미니앱 모드: 카메라 버튼 숨김')
-    pg.select_option('#stuDept','H::광메카트로닉스공학과'); pg.wait_for_timeout(120)
+    pg.select_option('#stuDept','H::나노메카트로닉스공학과'); pg.wait_for_timeout(120)
     c(pg.inner_text('.stock-cell .num') == '5벌', '나노 공유 재고 정상')
     pg.click('.size-btn[data-size="M"]'); pg.fill('#stuNo','201912345'); pg.fill('#stuName','이샘플')
     pg.fill('#stuPhone','010-0000-0003'); pg.check('#stuAgree'); pg.check('#stuAgree2'); pg.click('#stuSubmit')
@@ -40,4 +53,5 @@ with sync_playwright() as p:
     c(not errs, f'스크립트 오류 없음 {errs[:2]}')
     pg.screenshot(path='/workspace/browser/m1-miniapp.png', full_page=True)
     b.close()
+srv.shutdown()
 print(f'\n통과 {len(ok)} · 실패 {len(bad)}')

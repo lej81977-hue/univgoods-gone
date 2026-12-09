@@ -54,7 +54,8 @@
   };
 
   function statusBadge(status) {
-    return '<span class="badge ' + (badgeMap[status] || 'badge-ready') + '">' + esc(status) + '</span>';
+    var label = global.I18N ? global.I18N.status(status) : status;
+    return '<span class="badge ' + (badgeMap[status] || 'badge-ready') + '">' + esc(label) + '</span>';
   }
 
   /** CSV 저장 (엑셀 한글 깨짐 방지 BOM 포함) */
@@ -105,6 +106,7 @@
   /** 확인 창 (미니앱에서는 브라우저 confirm이 동작하지 않으므로 화면 안에서 처리) */
   function confirmDialog(message, opts) {
     var o = opts || {};
+    var T = global.I18N ? global.I18N.t : function (k) { return k; };
     return new Promise(function (resolve) {
       var wrap = document.createElement('div');
       wrap.className = 'modal';
@@ -112,8 +114,8 @@
         '<div class="modal-card" role="alertdialog" aria-modal="true">' +
           '<p class="modal-msg">' + String(message).replace(/\n/g, '<br>') + '</p>' +
           '<div class="modal-actions">' +
-            '<button class="btn btn-ghost" data-act="no">' + esc(o.cancelText || '취소') + '</button>' +
-            '<button class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" data-act="yes">' + esc(o.okText || '확인') + '</button>' +
+            '<button class="btn btn-ghost" data-act="no">' + esc(o.cancelText || T('common.cancel')) + '</button>' +
+            '<button class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" data-act="yes">' + esc(o.okText || T('common.ok')) + '</button>' +
           '</div>' +
         '</div>';
       document.body.appendChild(wrap);

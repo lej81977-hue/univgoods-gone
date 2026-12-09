@@ -17,6 +17,25 @@
   var SIZES = ['S', 'M', 'L', 'XL'];
   var ST = { READY: '미수령', RENTED: '대여중', RETURNED: '반납완료', CANCELED: '취소' };
 
+  /** 화면에 보이는 안내문은 현재 언어로 (store는 값을 한국어로 보관한다) */
+  function L(k, vars) { return global.I18N ? global.I18N.t(k, vars) : k; }
+
+  /* ---------- 졸업자 명단 (데모용 가상 인원만 기본 포함 · 실제 명단은 절대 코드에 넣지 않는다) ---------- */
+  var SEED_ROSTER = [
+    { id: 'seed-01', dept: '통계학과', studentNo: '202012345', name: '홍길동', sample: true },
+    { id: 'seed-02', dept: '통계학과', studentNo: '202012346', name: 'KIM MINHO', sample: true },
+    { id: 'seed-03', dept: '디자인학과', studentNo: '202100001', name: '이영희', sample: true },
+    { id: 'seed-04', dept: '전자공학전공', studentNo: '201900123', name: '박서준', sample: true },
+    { id: 'seed-05', dept: '재료공학부', studentNo: '202011111', name: '최민지', sample: true },
+    { id: 'seed-06', dept: '국어국문학', studentNo: '202022222', name: '정하늘', sample: true },
+    { id: 'seed-07', dept: '나노메카트로닉스공학과', studentNo: '201912345', name: '이샘플', sample: true },
+    { id: 'seed-08', dept: '원예생명과학과(재직자)', studentNo: '202133333', name: '김철수', sample: true }
+  ];
+
+  /** 공백·대소문자 무시 비교용 */
+  function normText(v) { return String(v == null ? '' : v).replace(/\s/g, '').toLowerCase(); }
+  function normNo(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+
   var state = load();
 
   /* ---------- 저장 / 불러오기 ---------- */
@@ -24,15 +43,29 @@
 
   function seed() {
     return {
-      ver: 1,
+      ver: 2,
       term: '2027년 2월 학위수여식',
       pools: clone(global.UG_SEED.pools),
       apps: [],
       seq: 0,
       counters: {},
-      settings: { restockOnReturn: true },
+      roster: clone(SEED_ROSTER),
+      settings: { restockOnReturn: true, rosterCheck: true },
       createdAt: new Date().toISOString()
     };
+  }
+
+  /** 졸업자 명단 항목 보정 (id 부여 · 기존 저장분 마이그레이션) */
+  function ensureRoster(s) {
+    if (!Array.isArray(s.roster)) s.roster = clone(SEED_ROSTER);
+    s.roster = s.roster.filter(function (r) { return r && r.studentNo && r.name; }).map(function (r, i) {
+      if (!r.id) r.id = 'r_' + Date.now().toString(36) + '_' + i;
+      r.dept = String(r.dept || '');
+      r.studentNo = normNo(r.studentNo);
+      r.name = String(r.name || '').trim();
+      return r;
+    });
+    return s;
   }
 
   /** 학과별 보관 순번 카운터를 신청 내역과 맞춘다 (기존 저장분 마이그레이션 포함) */
@@ -59,10 +92,12 @@
       var s = JSON.parse(raw);
       if (!s || !Array.isArray(s.pools) || !s.pools.length) return seed();
       s.apps = Array.isArray(s.apps) ? s.apps : [];
-      s.settings = s.settings || { restockOnReturn: true };
+      s.settings = s.settings || { restockOnReturn: true, rosterCheck: true };
       if (typeof s.settings.restockOnReturn !== 'boolean') s.settings.restockOnReturn = true;
+      if (typeof s.settings.rosterCheck !== 'boolean') s.settings.rosterCheck = true;
       s.seq = typeof s.seq === 'number' ? s.seq : s.apps.length;
-      return ensureCounters(s);
+      ensureCounters(s);
+      return ensureRoster(s);
     } catch (e) {
       return seed();
     }
@@ -147,21 +182,115 @@
     return null;
   }
 
+  /* ---------- 졸업자 명단 (대조 검증) ---------- */
+  function getRoster() { return (state.roster || []).slice(); }
+
+  /** 명단의 학과가 선택한 학과(또는 재고그룹·공유 학과)와 같은지 — 한글·영문 표기 모두 허용 */
+  function rosterDeptMatch(entry, pool, major) {
+    var d = normText(entry.dept);
+    if (!d) return false;
+    var names = [major];
+    if (pool) {
+      names.push(pool.name);
+      names = names.concat(pool.majors);
+    }
+    for (var i = 0; i < names.length; i++) {
+      var n = names[i];
+      if (!n) continue;
+      if (normText(n) === d) return true;
+      if (global.I18N) {
+        if (normText(global.I18N.enDept(n)) === d) return true;
+        if (normText(global.I18N.enPool(n)) === d) return true;
+      }
+    }
+    if (pool && global.I18N && normText(global.I18N.enPool(pool.name)) === d) return true;
+    return false;
+  }
+
+  /** 학과·학번·이름이 모두 명단과 일치할 때만 통과 (공백·대소문자 무시) */
+  function verifyRoster(poolId, major, studentNo, name) {
+    if (!state.settings.rosterCheck) return { ok: true, skipped: true };
+    var pool = getPool(poolId);
+    var no = normNo(studentNo), nm = normText(name);
+    var list = state.roster || [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (normNo(r.studentNo) !== no) continue;
+      if (normText(r.name) !== nm) continue;
+      if (rosterDeptMatch(r, pool, major)) return { ok: true, entry: r };
+    }
+    return { ok: false, code: 'roster', message: L('student.rosterMismatch') };
+  }
+
+  function addRoster(input) {
+    var dept = String(input.dept || '').trim();
+    var no = normNo(input.studentNo);
+    var name = String(input.name || '').trim();
+    if (!dept) return { ok: false, message: L('store.rosterDeptRequired') };
+    if (no.length < 4) return { ok: false, message: L('store.rosterNoRequired') };
+    if (!name) return { ok: false, message: L('store.rosterNameRequired') };
+    var exists = (state.roster || []).some(function (r) {
+      return normNo(r.studentNo) === no && normText(r.name) === normText(name);
+    });
+    if (exists) return { ok: false, message: L('store.rosterExists') };
+    var entry = {
+      id: 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      dept: dept, studentNo: no, name: name, sample: false
+    };
+    state.roster.push(entry);
+    persist();
+    return { ok: true, entry: entry };
+  }
+
+  function removeRoster(id) {
+    var before = (state.roster || []).length;
+    state.roster = (state.roster || []).filter(function (r) { return r.id !== id; });
+    persist();
+    return state.roster.length !== before;
+  }
+
+  /** CSV 일괄 반영: [{dept, studentNo, name}] / mode: 'merge' | 'replace' */
+  function importRoster(rows, mode) {
+    if (!rows || !rows.length) return { ok: false, message: L('store.noRows') };
+    if (mode === 'replace') state.roster = [];
+    var added = 0, skipped = 0;
+    rows.forEach(function (row) {
+      var res = addRoster({ dept: row.dept, studentNo: row.studentNo, name: row.name });
+      if (res.ok) added++; else skipped++;
+    });
+    persist();
+    return { ok: true, added: added, skipped: skipped };
+  }
+
+  function clearRoster() {
+    state.roster = [];
+    persist();
+  }
+
+  /** 화면에 보여 줄 테스트용 예시 (기본 샘플만) */
+  function sampleRoster() {
+    return (state.roster || []).filter(function (r) { return r.sample; });
+  }
+
   /* ---------- 신청 ---------- */
   function pad4(n) { return String(n).padStart(4, '0'); }
 
   function createApplication(input) {
     var pool = getPool(input.poolId);
-    if (!pool) return { ok: false, message: '학과를 먼저 선택해 주세요.' };
-    if (SIZES.indexOf(input.size) === -1) return { ok: false, message: '사이즈를 선택해 주세요.' };
+    if (!pool) return { ok: false, message: L('store.pickDept') };
+    if (SIZES.indexOf(input.size) === -1) return { ok: false, message: L('store.pickSize') };
     if (remaining(input.poolId, input.size) <= 0) {
-      return { ok: false, message: '선택하신 사이즈는 품절입니다. 다른 사이즈를 선택해 주세요.' };
+      return { ok: false, message: L('store.soldout') };
+    }
+    // 졸업자 명단 대조 — 불일치면 재고에 손대지 않고 차단
+    var chk = verifyRoster(input.poolId, input.major, input.studentNo, input.name);
+    if (!chk.ok) {
+      return { ok: false, code: 'roster', message: chk.message };
     }
     var dup = findDuplicate(input.poolId, input.studentNo);
     if (dup) {
-      return { ok: false, message: '이미 신청 내역이 있습니다. (신청번호 ' + dup.code + ')' };
+      return { ok: false, message: L('store.dup', { code: dup.code }) };
     }
-
     state.seq += 1;
     // 학과별 보관 순번 (예: 통계-001) — 신분증·보관물품 지퍼백에 적는 번호
     var abbr = pool.abbr || String(pool.name).replace(/\s/g, '').slice(0, 2);
@@ -196,10 +325,10 @@
   /* ---------- 대여 / 반납 ---------- */
   function rentApp(code) {
     var app = findApp(code);
-    if (!app) return { ok: false, message: '신청 내역을 찾을 수 없습니다.' };
-    if (app.status === ST.RENTED) return { ok: false, message: '이미 대여 중인 건입니다.', app: app };
-    if (app.status === ST.RETURNED) return { ok: false, message: '이미 반납 완료된 건입니다.', app: app };
-    if (app.status === ST.CANCELED) return { ok: false, message: '취소된 신청입니다.', app: app };
+    if (!app) return { ok: false, message: L('store.notFound') };
+    if (app.status === ST.RENTED) return { ok: false, message: L('store.alreadyRented'), app: app };
+    if (app.status === ST.RETURNED) return { ok: false, message: L('store.alreadyReturned'), app: app };
+    if (app.status === ST.CANCELED) return { ok: false, message: L('store.isCanceled'), app: app };
 
     app.status = ST.RENTED;
     app.rentedAt = new Date().toISOString();
@@ -209,9 +338,9 @@
 
   function returnApp(code, staffName) {
     var app = findApp(code);
-    if (!app) return { ok: false, message: '신청 내역을 찾을 수 없습니다.' };
-    if (app.status === ST.RETURNED) return { ok: false, message: '이미 반납 완료된 건입니다.', app: app };
-    if (app.status !== ST.RENTED) return { ok: false, message: '아직 대여 처리되지 않은 건입니다. 먼저 대여 완료 처리해 주세요.', app: app };
+    if (!app) return { ok: false, message: L('store.notFound') };
+    if (app.status === ST.RETURNED) return { ok: false, message: L('store.alreadyReturned'), app: app };
+    if (app.status !== ST.RENTED) return { ok: false, message: L('store.notRented'), app: app };
 
     app.status = ST.RETURNED;
     app.returnedAt = new Date().toISOString();
@@ -223,8 +352,8 @@
 
   function cancelApp(code) {
     var app = findApp(code);
-    if (!app) return { ok: false, message: '신청 내역을 찾을 수 없습니다.' };
-    if (app.status === ST.RETURNED) return { ok: false, message: '이미 반납 완료된 건은 취소할 수 없습니다.' };
+    if (!app) return { ok: false, message: L('store.notFound') };
+    if (app.status === ST.RETURNED) return { ok: false, message: L('store.cantCancelReturned') };
     app.status = ST.CANCELED;
     app.stockReleased = true;
     app.canceledAt = new Date().toISOString();
@@ -268,9 +397,9 @@
 
   function addPool(input) {
     var name = String(input.name || '').trim();
-    if (!name) return { ok: false, message: '학과명을 입력해 주세요.' };
+    if (!name) return { ok: false, message: L('store.nameRequired') };
     for (var i = 0; i < state.pools.length; i++) {
-      if (state.pools[i].name === name) return { ok: false, message: '같은 이름의 학과가 이미 있습니다.' };
+      if (state.pools[i].name === name) return { ok: false, message: L('store.nameExists') };
     }
     var pool = {
       id: 'P' + Date.now().toString(36),
@@ -295,7 +424,7 @@
 
   function deletePool(poolId) {
     var used = state.apps.filter(function (a) { return a.poolId === poolId && a.status !== ST.CANCELED; });
-    if (used.length) return { ok: false, message: '신청·대여 이력이 ' + used.length + '건 있어 삭제할 수 없습니다.' };
+    if (used.length) return { ok: false, message: L('store.deleteUsed', { n: used.length }) };
     state.pools = state.pools.filter(function (p) { return p.id !== poolId; });
     persist();
     return { ok: true };
@@ -303,7 +432,7 @@
 
   /** CSV 일괄 반영: [{college, name, S, M, L, XL}] / mode: 'merge' | 'replace' */
   function importPools(rows, mode) {
-    if (!rows || !rows.length) return { ok: false, message: '반영할 행이 없습니다.' };
+    if (!rows || !rows.length) return { ok: false, message: L('store.noRows') };
     var added = 0, updated = 0;
     if (mode === 'replace') {
       state.pools = [];
@@ -396,6 +525,13 @@
     addPool: addPool,
     deletePool: deletePool,
     importPools: importPools,
+    getRoster: getRoster,
+    verifyRoster: verifyRoster,
+    addRoster: addRoster,
+    removeRoster: removeRoster,
+    importRoster: importRoster,
+    clearRoster: clearRoster,
+    sampleRoster: sampleRoster,
     setSetting: setSetting,
     resetAll: resetAll,
     stats: stats

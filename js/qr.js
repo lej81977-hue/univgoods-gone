@@ -6,6 +6,11 @@
 (function (global) {
   'use strict';
 
+  function T(k, vars) {
+    if (global.I18N) return global.I18N.t(k, vars);
+    return k;
+  }
+
   /** QR 텍스트(URL)로 캔버스 생성 */
   function makeCanvas(text, pixelSize) {
     var qr = global.qrcode(0, 'M');
@@ -37,7 +42,7 @@
     canvas.style.maxWidth = px + 'px';
     canvas.style.height = 'auto';
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', '학위복 신청 QR코드');
+    canvas.setAttribute('aria-label', T('qr.aria'));
     return canvas;
   }
 
@@ -57,17 +62,17 @@
     ctx.fillStyle = '#0b2046';
     ctx.textAlign = 'center';
     ctx.font = 'bold 40px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-    ctx.fillText('부산대학교 학위복 ' + app.size + ' 사이즈', out.width / 2, base.height + pad + 56);
+    ctx.fillText(T('qr.imgTitle', { size: app.size }), out.width / 2, base.height + pad + 56);
     ctx.font = 'bold 34px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
     ctx.fillStyle = '#1b4f9c';
     ctx.fillText(app.code + ' · ' + app.name, out.width / 2, base.height + pad + 106);
     ctx.font = '26px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
     ctx.fillStyle = '#5b6b85';
-    ctx.fillText('유니브굿즈 · 박사가운사', out.width / 2, base.height + pad + 144);
+    ctx.fillText(T('qr.brand'), out.width / 2, base.height + pad + 144);
 
     var a = document.createElement('a');
     a.href = out.toDataURL('image/png');
-    a.download = '학위복_QR_' + app.code + '.png';
+    a.download = T('qr.file', { code: app.code });
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

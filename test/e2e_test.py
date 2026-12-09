@@ -1,12 +1,21 @@
 """부산대 학위복 대여 데모 — 실제 클릭 기반 E2E 검증 (Playwright)"""
-import os, sys
+import os, sys, threading, functools, http.server, socketserver
 os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', '/workspace/.pw/browsers')
 from playwright.sync_api import sync_playwright, expect
 
-BASE = 'http://127.0.0.1:8765/index.html'
+ROOT = '/workspace/work/univgoods-gown-demo'
+PORT = 8781
+BASE = f'http://127.0.0.1:{PORT}/index.html'
 OUT = '/workspace/browser'
 os.makedirs(OUT, exist_ok=True)
 os.makedirs('/workspace/downloads', exist_ok=True)
+
+Handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+class Q(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+srv = Q(('127.0.0.1', PORT), Handler)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 passed, failed = [], []
 def ok(msg): passed.append(msg); print('PASS', msg)
@@ -23,6 +32,8 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append(str(e)))
 
     page.goto(BASE, wait_until='networkidle')
+    page.evaluate("localStorage.clear()")
+    page.reload(wait_until='networkidle')
     check(page.title().startswith('부산대학교 학위복'), '페이지 로드 · 제목: ' + page.title())
 
     tabs = page.eval_on_selector_all('.tab', 'els => els.map(e => e.textContent.trim())')
@@ -88,8 +99,8 @@ with sync_playwright() as p:
     # ---------- 4. 품절 차단 ----------
     page.select_option('#stuDept', 'A::통계학과')
     page.click('.size-btn[data-size="S"]')
-    page.fill('#stuNo', '202054321')
-    page.fill('#stuName', '김테스트')
+    page.fill('#stuNo', '202012346')      # 졸업자 명단(샘플)에 있는 학생
+    page.fill('#stuName', 'KIM MINHO')
     page.fill('#stuPhone', '010-0000-0002')
     page.check('#stuAgree'); page.check('#stuAgree2')
     page.click('#stuSubmit')
@@ -203,6 +214,7 @@ with sync_playwright() as p:
 
     browser.close()
 
+srv.shutdown()
 print('\n===== 결과 =====')
 print(f'통과 {len(passed)} · 실패 {len(failed)}')
 for f in failed:
