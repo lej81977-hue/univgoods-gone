@@ -29,9 +29,27 @@
       pools: clone(global.UG_SEED.pools),
       apps: [],
       seq: 0,
+      counters: {},
       settings: { restockOnReturn: true },
       createdAt: new Date().toISOString()
     };
+  }
+
+  /** 학과별 보관 순번 카운터를 신청 내역과 맞춘다 (기존 저장분 마이그레이션 포함) */
+  function ensureCounters(s) {
+    s.counters = s.counters || {};
+    var per = {};
+    s.apps.slice().sort(function (a, b) { return a.seq - b.seq; }).forEach(function (a) {
+      var p = null;
+      for (var i = 0; i < s.pools.length; i++) if (s.pools[i].id === a.poolId) { p = s.pools[i]; break; }
+      var abbr = (p && p.abbr) || String(a.poolName || '보관').replace(/\s/g, '').slice(0, 2);
+      per[a.poolId] = (per[a.poolId] || 0) + 1;
+      if (!a.storageNo) a.storageNo = abbr + '-' + String(per[a.poolId]).padStart(3, '0');
+    });
+    Object.keys(per).forEach(function (k) {
+      s.counters[k] = Math.max(Number(s.counters[k] || 0), per[k]);
+    });
+    return s;
   }
 
   function load() {
@@ -44,7 +62,7 @@
       s.settings = s.settings || { restockOnReturn: true };
       if (typeof s.settings.restockOnReturn !== 'boolean') s.settings.restockOnReturn = true;
       s.seq = typeof s.seq === 'number' ? s.seq : s.apps.length;
-      return s;
+      return ensureCounters(s);
     } catch (e) {
       return seed();
     }
@@ -145,10 +163,15 @@
     }
 
     state.seq += 1;
+    // 학과별 보관 순번 (예: 통계-001) — 신분증·보관물품 지퍼백에 적는 번호
+    var abbr = pool.abbr || String(pool.name).replace(/\s/g, '').slice(0, 2);
+    state.counters[pool.id] = Number(state.counters[pool.id] || 0) + 1;
+    var storageNo = abbr + '-' + String(state.counters[pool.id]).padStart(3, '0');
     var app = {
       id: 'app_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
       code: 'UG-' + pad4(state.seq),
       seq: state.seq,
+      storageNo: storageNo,
       poolId: pool.id,
       poolName: pool.name,
       college: pool.college,
@@ -253,6 +276,7 @@
       id: 'P' + Date.now().toString(36),
       college: String(input.college || '기타').trim() || '기타',
       name: name,
+      abbr: String(input.abbr || name.replace(/\s/g, '').slice(0, 2)),
       majors: String(input.major || name).split(',').map(function (s) { return s.trim(); }).filter(Boolean),
       stock: {
         S: Math.max(0, Number(input.S) || 0),
@@ -263,6 +287,8 @@
       note: ''
     };
     state.pools.push(pool);
+    state.counters = state.counters || {};
+    state.counters[pool.id] = 0;
     persist();
     return { ok: true, pool: pool };
   }
@@ -299,6 +325,7 @@
           id: 'P' + Math.random().toString(36).slice(2, 8),
           college: row.college || '기타',
           name: row.name,
+          abbr: String(row.abbr || row.name.replace(/\s/g, '').slice(0, 2)),
           majors: [row.name],
           stock: {
             S: Math.max(0, Number(row.S) || 0),

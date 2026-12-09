@@ -138,6 +138,11 @@
         '<h3>신청이 완료되었습니다</h3>' +
         '<p>아래 QR을 저장해 두세요. 학위수여식 당일 부스에서 스캔합니다.</p>' +
       '</div>' +
+      '<div class="keep-no">' +
+        '<span class="kn-label">보관 순번</span>' +
+        '<span class="kn-value">' + U.esc(app.storageNo || '-') + '</span>' +
+        '<span class="kn-hint">신분증·보관물품 지퍼백에 이 번호를 적어 주세요</span>' +
+      '</div>' +
       '<div class="qr-box" id="qrBox">' +
         '<div class="qr-code">' + U.esc(app.code) + '</div>' +
         '<div class="qr-sub">' + U.esc(app.major) + ' · ' + U.esc(app.size) + ' 사이즈</div>' +
@@ -148,6 +153,7 @@
         '<dt>학과</dt><dd>' + U.esc(app.major) + '</dd>' +
         '<dt>사이즈</dt><dd>' + U.esc(app.size) + '</dd>' +
         '<dt>신청 시각</dt><dd>' + U.fmtDate(app.createdAt) + '</dd>' +
+        '<dt>보관 순번</dt><dd>' + U.esc(app.storageNo || '-') + '</dd>' +
         '<dt>상태</dt><dd>' + U.statusBadge(app.status) + '</dd>' +
       '</dl>' +
       '<div class="result-actions">' +

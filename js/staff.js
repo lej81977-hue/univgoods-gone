@@ -64,6 +64,11 @@
     box.innerHTML =
       '<div class="card staff-card">' +
         (notice ? '<div class="alert alert-ok" style="margin:0 0 12px">' + notice + '</div>' : '') +
+        '<div class="keep-banner">' +
+          '<div class="kb-label">보관 순번</div>' +
+          '<div class="kb-value">' + U.esc(app.storageNo || '-') + '</div>' +
+          '<div class="kb-note">신분증·보관물품 지퍼백에 이 번호로 보관 · 반납 시 바로 찾기</div>' +
+        '</div>' +
         '<div class="top">' +
           '<div class="who">' + U.esc(app.name) + ' <small>' + U.esc(app.code) + ' · ' + U.esc(app.major) + ' · 학번 ' + U.esc(app.studentNo) + '</small>' +
             '<div style="margin-top:7px">' + U.statusBadge(app.status) + '</div>' +
@@ -284,7 +289,8 @@
     box.innerHTML = apps.slice(0, 30).map(function (a) {
       return '<div class="mini-item">' +
         '<div class="mi-main">' +
-          '<div class="mi-name">' + U.esc(a.name) + ' <span class="mi-size">' + U.esc(a.size) + '</span></div>' +
+          '<div class="mi-name">' + U.esc(a.name) + ' <span class="mi-size">' + U.esc(a.size) + '</span>' +
+            (a.storageNo ? ' <span class="mi-keep">' + U.esc(a.storageNo) + '</span>' : '') + '</div>' +
           '<div class="mi-sub">' + U.esc(a.code) + ' · ' + U.esc(a.major) + ' · ' + U.fmtDate(a.createdAt) + '</div>' +
         '</div>' +
         U.statusBadge(a.status) +
@@ -317,6 +323,12 @@
       handleScanText(btn.getAttribute('data-test-scan'));
     });
     el('staffRefresh').addEventListener('click', function () { renderList(); U.toast('목록을 새로고침했습니다.'); });
+
+    if (global.UG_NO_CAMERA) {
+      el('scanStart').hidden = true;
+      var hint = el('scanHint');
+      if (hint) hint.textContent = '앱 화면에서는 카메라를 직접 열 수 없습니다. QR 이미지 선택 또는 신청번호 조회를 사용해 주세요.';
+    }
 
     renderList();
   }

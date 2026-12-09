@@ -108,14 +108,17 @@
     var id = btn.getAttribute('data-del');
     var pool = S.getPool(id);
     if (!pool) return;
-    if (!global.confirm('「' + pool.name + '」 학과를 삭제할까요?\n신청·대여 이력이 있는 학과는 삭제되지 않습니다.')) return;
-    var res = S.deletePool(id);
-    if (!res.ok) { U.toast(res.message, 'error'); return; }
-    renderStock();
-    renderStats();
-    renderFilters();
-    document.dispatchEvent(new CustomEvent('ug:dataChanged'));
-    U.toast('학과를 삭제했습니다.');
+    U.confirm('「' + pool.name + '」 학과를 삭제할까요?\n신청·대여 이력이 있는 학과는 삭제되지 않습니다.', { danger: true, okText: '삭제' })
+      .then(function (yes) {
+        if (!yes) return;
+        var res = S.deletePool(id);
+        if (!res.ok) { U.toast(res.message, 'error'); return; }
+        renderStock();
+        renderStats();
+        renderFilters();
+        document.dispatchEvent(new CustomEvent('ug:dataChanged'));
+        U.toast('학과를 삭제했습니다.');
+      });
   }
 
   /* ---------------- 학과 추가 ---------------- */
@@ -223,7 +226,7 @@
     var total = S.getApps().length;
     var body = el('appsBody');
     if (!apps.length) {
-      body.innerHTML = '<tr><td colspan="10"><div class="empty-box">' +
+      body.innerHTML = '<tr><td colspan="11"><div class="empty-box">' +
         (total ? '조건에 맞는 신청이 없습니다.' : '아직 신청이 없습니다. ‘학생 신청’ 탭에서 테스트해 보세요.') +
         '</div></td></tr>';
     } else {
@@ -231,6 +234,7 @@
         var canCancel = a.status !== ST.RETURNED && a.status !== ST.CANCELED;
         return '<tr>' +
           '<td class="t-code">' + U.esc(a.code) + '</td>' +
+          '<td class="t-keep">' + U.esc(a.storageNo || '-') + '</td>' +
           '<td class="t-major">' + U.esc(a.major) + '</td>' +
           '<td>' + U.esc(a.studentNo) + '</td>' +
           '<td>' + U.esc(a.name) + '</td>' +
@@ -250,21 +254,24 @@
     var btn = e.target.closest('[data-cancel]');
     if (!btn) return;
     var code = btn.getAttribute('data-cancel');
-    if (!global.confirm(code + ' 신청을 취소할까요? 재고가 복구됩니다.')) return;
-    var res = S.cancelApp(code);
-    if (!res.ok) { U.toast(res.message, 'error'); return; }
-    renderApps(); renderStats(); refreshStockNumbers();
-    document.dispatchEvent(new CustomEvent('ug:dataChanged'));
-    U.toast(code + ' 신청을 취소했습니다.');
+    U.confirm(code + ' 신청을 취소할까요? 재고가 복구됩니다.', { danger: true, okText: '취소 처리' })
+      .then(function (yes) {
+        if (!yes) return;
+        var res = S.cancelApp(code);
+        if (!res.ok) { U.toast(res.message, 'error'); return; }
+        renderApps(); renderStats(); refreshStockNumbers();
+        document.dispatchEvent(new CustomEvent('ug:dataChanged'));
+        U.toast(code + ' 신청을 취소했습니다.');
+      });
   }
 
   function downloadAppsCsv() {
     var apps = filteredApps();
     if (!apps.length) { U.toast('내려받을 신청 내역이 없습니다.', 'error'); return; }
-    var rows = [['신청번호', '학부', '신청학과', '재고그룹', '학번', '이름', '연락처', '사이즈', '옷걸이', '상태', '신청일시', '대여일시', '반납일시', '반납처리자']];
+    var rows = [['신청번호', '보관순번', '학부', '신청학과', '재고그룹', '학번', '이름', '연락처', '사이즈', '옷걸이', '상태', '신청일시', '대여일시', '반납일시', '반납처리자']];
     apps.forEach(function (a) {
       rows.push([
-        a.code, a.college, a.major, a.poolName, a.studentNo, a.name, U.fmtPhone(a.phone), a.size, a.hanger || '',
+        a.code, a.storageNo || '', a.college, a.major, a.poolName, a.studentNo, a.name, U.fmtPhone(a.phone), a.size, a.hanger || '',
         a.status, U.fmtDate(a.createdAt), U.fmtDate(a.rentedAt), U.fmtDate(a.returnedAt), a.returnedBy || ''
       ]);
     });
@@ -287,16 +294,19 @@
       this.value = '';
     });
     el('stockReset').addEventListener('click', function () {
-      if (!global.confirm('보유 수량을 엑셀 원본(16개 학과 · 455벌)으로 되돌릴까요?\n신청 내역은 그대로 유지됩니다.')) return;
-      var pools = global.UG_SEED.pools;
-      pools.forEach(function (p) {
-        var cur = S.getPool(p.id);
-        if (cur) SIZES.forEach(function (z) { S.updateStock(p.id, z, p.stock[z]); });
-        else S.addPool({ college: p.college, name: p.name, major: p.majors.join(','), S: p.stock.S, M: p.stock.M, L: p.stock.L, XL: p.stock.XL });
-      });
-      renderStock(); renderStats(); renderFilters();
-      document.dispatchEvent(new CustomEvent('ug:dataChanged'));
-      U.toast('보유 수량을 원본으로 되돌렸습니다.', 'ok');
+      U.confirm('보유 수량을 엑셀 원본(16개 학과 · 455벌)으로 되돌릴까요?\n신청 내역은 그대로 유지됩니다.', { okText: '되돌리기' })
+        .then(function (yes) {
+          if (!yes) return;
+          var pools = global.UG_SEED.pools;
+          pools.forEach(function (p) {
+            var cur = S.getPool(p.id);
+            if (cur) SIZES.forEach(function (z) { S.updateStock(p.id, z, p.stock[z]); });
+            else S.addPool({ college: p.college, name: p.name, major: p.majors.join(','), S: p.stock.S, M: p.stock.M, L: p.stock.L, XL: p.stock.XL });
+          });
+          renderStock(); renderStats(); renderFilters();
+          document.dispatchEvent(new CustomEvent('ug:dataChanged'));
+          U.toast('보유 수량을 원본으로 되돌렸습니다.', 'ok');
+        });
     });
 
     ['fDept', 'fStatus', 'fUnreturned', 'fSearch'].forEach(function (id) {
@@ -311,11 +321,14 @@
       U.toast(this.checked ? '반납 시 재고 자동 복구: 켜짐' : '반납 시 재고 자동 복구: 꺼짐 (케어 대기로 분리)');
     });
     el('resetAll').addEventListener('click', function () {
-      if (!global.confirm('모든 신청·대여 기록과 수정한 재고를 지우고 처음 상태로 되돌릴까요?\n이 작업은 되돌릴 수 없습니다.')) return;
-      S.resetAll();
-      renderAll();
-      document.dispatchEvent(new CustomEvent('ug:dataChanged'));
-      U.toast('데모 데이터를 초기화했습니다.', 'ok');
+      U.confirm('모든 신청·대여 기록과 수정한 재고를 지우고 처음 상태로 되돌릴까요?\n이 작업은 되돌릴 수 없습니다.', { danger: true, okText: '초기화' })
+        .then(function (yes) {
+          if (!yes) return;
+          S.resetAll();
+          renderAll();
+          document.dispatchEvent(new CustomEvent('ug:dataChanged'));
+          U.toast('데모 데이터를 초기화했습니다.', 'ok');
+        });
     });
 
     renderAll();

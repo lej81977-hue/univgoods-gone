@@ -9,10 +9,10 @@ with sync_playwright() as p:
     pg.select_option('#stuDept','A::통계학과'); pg.wait_for_timeout(150)
     pg.screenshot(path=f'{OUT}/s2-dept-stock.png')
     # 품절 상태 만들기: S 2벌 모두 신청
-    for i,(no,nm) in enumerate([('201811506','김문종'),('201811535','전창우')]):
+    for i,(no,nm) in enumerate([('202012345','홍길동'),('202054321','김테스트')]):
         pg.select_option('#stuDept','A::통계학과'); pg.wait_for_timeout(80)
         pg.click('.size-btn[data-size="S"]')
-        pg.fill('#stuNo',no); pg.fill('#stuName',nm); pg.fill('#stuPhone','010-1234-5678')
+        pg.fill('#stuNo',no); pg.fill('#stuName',nm); pg.fill('#stuPhone','010-0000-0002')
         pg.check('#stuAgree'); pg.check('#stuAgree2'); pg.click('#stuSubmit'); pg.wait_for_timeout(150)
     pg.select_option('#stuDept','A::통계학과'); pg.wait_for_timeout(100)
     pg.click('.size-btn[data-size="S"]', force=True); pg.wait_for_timeout(150)

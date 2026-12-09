@@ -51,9 +51,9 @@ with sync_playwright() as p:
     page.select_option('#stuDept', 'A::통계학과')
     page.wait_for_timeout(100)
     page.click('.size-btn[data-size="S"]')
-    page.fill('#stuNo', '201811506')
-    page.fill('#stuName', '김문종')
-    page.fill('#stuPhone', '010-6585-5910')
+    page.fill('#stuNo', '202012345')
+    page.fill('#stuName', '홍길동')
+    page.fill('#stuPhone', '010-0000-0001')
     page.check('#stuAgree')            # 두 번째(실비 변상) 동의는 비워 둠
     page.click('#stuSubmit')
     page.wait_for_timeout(200)
@@ -68,6 +68,9 @@ with sync_playwright() as p:
     expect(page.locator('#stuResult')).to_be_visible()
     code1 = page.inner_text('#stuResult .qr-code')
     check(code1 == 'UG-0001', f'신청 1건 완료 · 신청번호 {code1}')
+    keep1 = page.inner_text('#stuResult .kn-value')
+    check(keep1 == '통계-001', f'보관 순번 자동 발급 ({keep1})')
+    page.screenshot(path=f'{OUT}/03b-student-keepno.png', full_page=False)
 
     decoded = page.evaluate("""() => {
         const c = document.querySelector('#qrBox canvas');
@@ -85,12 +88,14 @@ with sync_playwright() as p:
     # ---------- 4. 품절 차단 ----------
     page.select_option('#stuDept', 'A::통계학과')
     page.click('.size-btn[data-size="S"]')
-    page.fill('#stuNo', '201811535')
-    page.fill('#stuName', '전창우')
-    page.fill('#stuPhone', '010-1234-5678')
+    page.fill('#stuNo', '202054321')
+    page.fill('#stuName', '김테스트')
+    page.fill('#stuPhone', '010-0000-0002')
     page.check('#stuAgree'); page.check('#stuAgree2')
     page.click('#stuSubmit')
     expect(page.locator('#stuResult .qr-code')).to_have_text('UG-0002')
+    keep2 = page.inner_text('#stuResult .kn-value')
+    check(keep2 == '통계-002', f'같은 학과 다음 순번 ({keep2})')
 
     page.select_option('#stuDept', 'A::통계학과')
     page.wait_for_timeout(100)
@@ -113,6 +118,10 @@ with sync_playwright() as p:
     status = page.inner_text('#staffResult .badge')
     check(status == '대여중', f'1회차 스캔 → 대여 완료 (상태 {status})')
     check('GOWN-S-012' in page.inner_text('#staffResult'), '옷걸이 번호 메모가 카드에 기록됨')
+    kb = page.inner_text('#staffResult .kb-value')
+    check(kb == '통계-001', f'스태프 화면 보관 순번 크게 표시 ({kb})')
+    fs = page.evaluate("getComputedStyle(document.querySelector('#staffResult .kb-value')).fontSize")
+    check(float(fs.replace('px','')) >= 36, f'보관 순번 글자 크기 {fs} (매우 크게)')
     page.screenshot(path=f'{OUT}/05-staff-rented.png', full_page=True)
 
     page.click('.tab[data-view="staff"]')
@@ -155,6 +164,7 @@ with sync_playwright() as p:
     dl2.save_as(path2)
     body2 = open(path2, encoding='utf-8-sig').read()
     check('UG-0001' in body2 and '반납완료' in body2 and 'GOWN-S-012' in body2, f'정산 CSV · 옷걸이 열 포함 ({dl2.suggested_filename})')
+    check('보관순번' in body2 and '통계-001' in body2, '정산 CSV · 보관 순번 열 포함')
     page.screenshot(path=f'{OUT}/07-admin.png', full_page=True)
 
     # 필터: 미반납만

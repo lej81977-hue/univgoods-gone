@@ -102,8 +102,43 @@
     return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
   }
 
+  /** 확인 창 (미니앱에서는 브라우저 confirm이 동작하지 않으므로 화면 안에서 처리) */
+  function confirmDialog(message, opts) {
+    var o = opts || {};
+    return new Promise(function (resolve) {
+      var wrap = document.createElement('div');
+      wrap.className = 'modal';
+      wrap.innerHTML =
+        '<div class="modal-card" role="alertdialog" aria-modal="true">' +
+          '<p class="modal-msg">' + String(message).replace(/\n/g, '<br>') + '</p>' +
+          '<div class="modal-actions">' +
+            '<button class="btn btn-ghost" data-act="no">' + esc(o.cancelText || '취소') + '</button>' +
+            '<button class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" data-act="yes">' + esc(o.okText || '확인') + '</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      function done(v) {
+        wrap.remove();
+        document.removeEventListener('keydown', onKey);
+        resolve(v);
+      }
+      function onKey(e) {
+        if (e.key === 'Escape') done(false);
+        if (e.key === 'Enter') done(true);
+      }
+      wrap.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-act]');
+        if (b) done(b.dataset.act === 'yes');
+        else if (e.target === wrap) done(false);
+      });
+      document.addEventListener('keydown', onKey);
+      setTimeout(function () { var b = wrap.querySelector('[data-act="yes"]'); if (b) b.focus(); }, 30);
+    });
+  }
+
   global.UI = {
     $: $, $$: $$, esc: esc, fmtDate: fmtDate, fmtTime: fmtTime, fmtPhone: fmtPhone,
-    toast: toast, statusBadge: statusBadge, downloadCsv: downloadCsv, parseCsv: parseCsv, today: today
+    toast: toast, statusBadge: statusBadge, downloadCsv: downloadCsv, parseCsv: parseCsv, today: today,
+    confirm: confirmDialog
   };
 })(window);
